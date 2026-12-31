@@ -135,7 +135,7 @@ git -C ~/.local/share/chezmoi remote add github git@github.com:jujumo/dotfiles.g
 sh ~/.local/share/chezmoi/install.sh
 ----
 
-The installer asks once for the password of the <<Encrypted files>>; leave it wrong or press `Ctrl+C` at that prompt and they are skipped.
+The installer asks once for the password of the <<Encrypted files>>. With a wrong one, they are skipped and the rest is applied.
 
 Installation is best effort: a step that lacks permissions or prerequisites is skipped and the next one runs. Without root or passwordless sudo, the installer asks once whether to use sudo. These environment variables change this:
 
