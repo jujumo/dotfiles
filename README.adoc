@@ -130,10 +130,18 @@ sh ~/.local/share/chezmoi/install.sh
 
 This installs the packages and tools listed above, then applies the dotfiles from that clone (including the `jumo` theme). The source repo is the clone's `naver` remote: to use another repo, clone that one instead.
 
-Installation is best effort: a step that lacks permissions or prerequisites is skipped and the next one runs. Without root or passwordless sudo, the installer asks once whether to use sudo. Two environment variables change this:
+Installation is best effort: a step that lacks permissions or prerequisites is skipped and the next one runs. Without root or passwordless sudo, the installer asks once whether to use sudo. These environment variables change this:
 
 * `NO_ROOT=1` — never use sudo (system packages are skipped).
 * `UNATTENDED=1` — never prompt (steps that would need a password are skipped).
+* `DOTFILES_PASSWORD_FILE=<file>` — read the password of the <<Encrypted files>> from the first line of that file instead of asking.
+
+Fully unattended, encrypted files included:
+
+[source,shell]
+----
+UNATTENDED=1 DOTFILES_PASSWORD_FILE=/run/secrets/dotfiles sh ~/.local/share/chezmoi/install.sh
+----
 
 === Authorizing SSH login keys
 

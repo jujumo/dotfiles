@@ -34,6 +34,11 @@ ARCH="$(uname -m)"
 # no other way. Mirrors Oh My Zsh's --unattended flag.
 UNATTENDED="${UNATTENDED:-}"
 
+# File whose first line is the password of the encrypted dotfiles (see
+# unlock.sh), to unlock them without a prompt. Unset = ask, or skip these files
+# if UNATTENDED.
+export DOTFILES_PASSWORD_FILE="${DOTFILES_PASSWORD_FILE:-}"
+
 # Where to fetch the SSH login keys to authorize. Empty by default, so no keys
 # are authorized unless you opt in, e.g. with your GitHub account's public keys:
 #   SSH_KEYS_URL=https://github.com/jujumo.keys

@@ -3,6 +3,9 @@
 #
 #   unlock.sh                 ask for the password, once per machine, and
 #                             install the key in ~/.config/chezmoi/key.txt
+#   DOTFILES_PASSWORD_FILE=<file> unlock.sh
+#                             same without prompting: the password is the first
+#                             line of <file>
 #   unlock.sh --set-password  (re)protect this machine's key with a password,
 #                             into key.txt.age, to be committed
 #
@@ -25,13 +28,24 @@ case "${1:-}" in
   '')
     if [ -s "$KEY" ]; then echo "already unlocked"; exit 0; fi
     if [ ! -s key.txt.age ]; then echo "no key.txt.age in the repo: nothing to unlock"; exit 0; fi
-    if [ -n "${UNATTENDED:-}" ] || ! (: </dev/tty) 2>/dev/null; then
-      echo "locked (no terminal to ask the password): encrypted files are skipped"; exit 0
+    password_file="${DOTFILES_PASSWORD_FILE:-}"
+    if [ -n "$password_file" ] && [ ! -r "$password_file" ]; then
+      echo "still locked: cannot read $password_file" >&2; exit 1
+    fi
+    if [ -z "$password_file" ] && { [ -n "${UNATTENDED:-}" ] || ! (: </dev/tty) 2>/dev/null; }; then
+      echo "locked (no password: set DOTFILES_PASSWORD_FILE): encrypted files are skipped"; exit 0
     fi
     mkdir -p "$(dirname "$KEY")"
     trap 'rm -f "$KEY.new"' EXIT
-    "$CHEZMOI" age decrypt --passphrase --output "$KEY.new" key.txt.age && [ -s "$KEY.new" ] &&
-      mv -f "$KEY.new" "$KEY" || { echo "still locked: encrypted files are skipped" >&2; exit 1; }
+    if [ -n "$password_file" ]; then
+      # --no-tty: chezmoi reads the password from stdin. The extra newline is for
+      # a file that does not end with one.
+      { head -n 1 "$password_file"; echo; } |
+        "$CHEZMOI" --no-tty age decrypt --passphrase --output "$KEY.new" key.txt.age >/dev/null
+    else
+      "$CHEZMOI" age decrypt --passphrase --output "$KEY.new" key.txt.age
+    fi
+    [ -s "$KEY.new" ] && mv -f "$KEY.new" "$KEY" || { echo "still locked: encrypted files are skipped" >&2; exit 1; }
     echo "unlocked"
     ;;
   *) echo "usage: $0 [--set-password]" >&2; exit 2 ;;
