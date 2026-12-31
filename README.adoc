@@ -87,7 +87,7 @@ WezTerm itself is not installed by `install.sh` (a desktop application): install
 |===
 | Zsh shell      | zsh as login shell, Oh My Zsh (without its own `.zshrc` — chezmoi owns that), the `jumo` prompt theme
 | Dotfiles       | chezmoi (in `~/.local/bin`), applying this repo
-| SSH            | `openssh-client`; opt-in login: `openssh-server` + keys from `SSH_KEYS_URL` in `authorized_keys` (see <<Authorizing SSH login keys>>)
+| SSH            | `openssh-client`, `openssh-server`, and the `iot` key allowed to log in (see <<Authorizing SSH login keys>>)
 | Downloads      | `curl`, `wget`, `ca-certificates`
 | Git            | `git`, `lazygit`{asterisk} (terminal UI; GitHub release when AppMan has no lazygit, e.g. ARM)
 | Editors        | `nano`, `micro`
@@ -152,9 +152,14 @@ UNATTENDED=1 DOTFILES_PASSWORD_FILE=/run/secrets/dotfiles sh ~/.local/share/chez
 
 === Authorizing SSH login keys
 
-Set `SSH_KEYS_URL` when running `install.sh` to also authorize SSH keys for logging *into* this machine. The installer fetches the public keys from that URL and appends them to `~/.ssh/authorized_keys` (append-only and idempotent — existing entries are left untouched), and installs `openssh-server` so the host is reachable. Unset by default, so nothing is authorized unless you opt in.
+`sshd` reads two files by default, and either one may be missing:
 
-The handiest source is your GitHub account's public keys:
+* `~/.ssh/authorized_keys2` — the keys allowed on *every* machine, currently `iot`. Managed by chezmoi: edit it in the repo, not on the machine.
+* `~/.ssh/authorized_keys` — the keys for *this* machine only. Never tracked nor modified by chezmoi; `ssh-copy-id` writes there.
+
+`install.sh` installs `openssh-server` (needs root), so a new machine accepts the `iot` key right away. To revoke a common key, remove it from `authorized_keys2` in the repo, run `chezmoi update` on each machine, and check that it is not in `authorized_keys` too.
+
+To add keys for this machine during the install, set `SSH_KEYS_URL`. The public keys found at that URL are appended to `authorized_keys`; existing entries are left untouched. For example, with your GitHub account's public keys:
 
 [source,shell]
 ----

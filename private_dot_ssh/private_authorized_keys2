@@ -1,0 +1,3 @@
+# Managed by chezmoi: keys allowed to log into every machine.
+# Keys for this machine only go in ~/.ssh/authorized_keys (sshd reads both).
+ssh-rsa AAAAB3NzaC1yc2EAAAABJQAAAQEA9Y+iurgrZtWhwE/+ovlFamliBR5RIRHuHQVvvapsCDvADOGz84C5yyBDw/v8hpzSW0QVK/MOGUrKCk1+2mZ3z/PiMCwzTsRL1NrIBGsdOw+KLC4fnyuLpsoficfbdujve2n6aLJUUBvdPxywYFeEO7f2T/XkvlEE/IqbS//Ze1p8WIkUXthqcNn4xI19Y1kdyS26BKdSpiVNTqkcUud6spmFB6/kh8il1golr/rLEzlKpWMM9UpKoLibQjTr59fXfMqCl5Xe/RXfT+bMTXggGEq+qnJSdc6ttFenrow/iUPNDf67ruFc8kTNM0O9QC7e2804HELq+mrYumSt2nwrMw== iot

@@ -39,8 +39,10 @@ UNATTENDED="${UNATTENDED:-}"
 # if UNATTENDED.
 export DOTFILES_PASSWORD_FILE="${DOTFILES_PASSWORD_FILE:-}"
 
-# Where to fetch the SSH login keys to authorize. Empty by default, so no keys
-# are authorized unless you opt in, e.g. with your GitHub account's public keys:
+# Where to fetch extra SSH login keys, for this machine only: they are added to
+# ~/.ssh/authorized_keys. The keys allowed on every machine are in
+# ~/.ssh/authorized_keys2, applied by chezmoi. Empty by default (no extra key).
+# E.g. your GitHub account's public keys:
 #   SSH_KEYS_URL=https://github.com/jujumo.keys
 SSH_KEYS_URL="${SSH_KEYS_URL:-}"
 
@@ -76,10 +78,10 @@ elif [ -z "$UNATTENDED" ] && ( : </dev/tty ) 2>/dev/null; then
 fi
 
 ### Installing basic packages #################################################################
-echo "==> Installing basic packages (ca-certificates curl wget git openssh-client zsh nano)"
+echo "==> Installing basic packages (ca-certificates curl wget git openssh-client openssh-server zsh nano)"
 if [ "$CAN_ROOT" = 1 ] && has apt; then
   $SUDO apt update || true
-  for package in ca-certificates curl wget git openssh-client zsh nano; do
+  for package in ca-certificates curl wget git openssh-client openssh-server zsh nano; do
     $SUDO apt install -y "$package" || echo "    $package: skip"
   done
 else
@@ -170,15 +172,11 @@ if need curl git; then
   fi
 fi
 
-# Authorize SSH login keys. Append-only and idempotent: each key is added just
-# once and existing entries are left untouched.
+# Authorize extra SSH login keys, for this machine only. Append-only and
+# idempotent: each key is added just once and existing entries are left
+# untouched.
 if [ -n "$SSH_KEYS_URL" ] && need curl; then
-  echo "==> Authorizing SSH login keys from $SSH_KEYS_URL"
-
-  # Authorizing inbound keys implies wanting an SSH server to log into.
-  if [ "$CAN_ROOT" = 1 ] && has apt; then
-    $SUDO apt install -y openssh-server || echo "    openssh-server: skip"
-  fi
+  echo "==> Authorizing extra SSH login keys from $SSH_KEYS_URL"
 
   mkdir -p "$HOME/.ssh"
   chmod 700 "$HOME/.ssh"
