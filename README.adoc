@@ -11,9 +11,7 @@ Quick install on a fresh machine (see <<Install>> for options):
 
 [source,shell]
 ----
-sudo apt update && sudo apt install -y git
-git clone https://github.com/jujumo/dotfiles.git ~/.local/share/chezmoi
-sh ~/.local/share/chezmoi/install.sh
+sudo apt update && sudo apt install -y git && git clone https://github.com/jujumo/dotfiles.git ~/.local/share/chezmoi && sh ~/.local/share/chezmoi/install.sh
 ----
 
 == Work environment
@@ -59,7 +57,7 @@ image::docs/zellij.gif[zellij: panes, tabs and the on-screen key hints]
 * *Locked by default* — zellij leaves every key to the shell and to the programs running in it. `Ctrl+g` unlocks it, then `p` (pane), `t` (tab), `r` (resize), `s` (scroll/search), `o` (session)... and it locks itself again once the action is done.
 * *`Alt` shortcuts work while locked* — `Alt+arrows` (or `Alt+hjkl`) move the focus across panes and tabs, `Alt+n` opens a pane, `Alt+f` toggles the floating panes.
 * *`zel`* — attach to this machine's session, creating it if needed (the session is named after the host).
-* *`zel_<host>`* — one alias per host of `~/.ssh/config`: ssh there and land in its persistent zellij session (falls back to tmux, then to a plain shell). Close the window or lose the network: the session only detaches.
+* *`zel_<host>`* — one alias per host of `~/.ssh/config` and `~/.ssh/config.d/`: ssh there and land in its persistent zellij session (falls back to tmux, then to a plain shell). Close the window or lose the network: the session only detaches.
 
 Configuration: link:dot_config/zellij/config.kdl[`dot_config/zellij/config.kdl`].
 
@@ -110,7 +108,7 @@ WezTerm itself is not installed by `install.sh` (a desktop application): install
 
 System packages need root (apt); everything else installs into your home directory.
 
-Files not meant for `$HOME` (`README.adoc`, `CLAUDE.md`, `install.sh`) are excluded via `.chezmoiignore`.
+Files not meant for `$HOME` (`README.adoc`, `install.sh`, `unlock.sh`, `key.txt.age`...) are excluded via `.chezmoiignore`.
 
 === Re-recording the demos
 
@@ -118,7 +116,16 @@ The GIFs in `docs/` are scripted with https://github.com/charmbracelet/vhs[VHS]:
 
 == Install
 
-On a fresh machine, install git, clone the repo straight into chezmoi's source directory, and run the installer from there. The repo is private: the clone needs an SSH key registered on es.naverlabs.com. The clone names its remote `naver` and adds `github`, the public upstream (see <<_synchronize_from_jujumo>>):
+The installer runs from a clone of the repo in chezmoi's source directory. It installs the packages and tools listed above, then applies the dotfiles from that clone.
+
+Personal machine, from the public repo (branch `main`), as one line:
+
+[source,shell]
+----
+sudo apt update && sudo apt install -y git && git clone https://github.com/jujumo/dotfiles.git ~/.local/share/chezmoi && sh ~/.local/share/chezmoi/install.sh
+----
+
+Work machine, from the private repo (branch `work`). The clone needs an SSH key registered on es.naverlabs.com; it names its remote `naver` and adds `github`, the public upstream (see <<_synchronize_from_jujumo>>):
 
 [source,shell]
 ----
@@ -128,7 +135,7 @@ git -C ~/.local/share/chezmoi remote add github git@github.com:jujumo/dotfiles.g
 sh ~/.local/share/chezmoi/install.sh
 ----
 
-This installs the packages and tools listed above, then applies the dotfiles from that clone (including the `jumo` theme). The source repo is the clone's `naver` remote: to use another repo, clone that one instead.
+The installer asks once for the password of the <<Encrypted files>>; leave it wrong or press `Ctrl+C` at that prompt and they are skipped.
 
 Installation is best effort: a step that lacks permissions or prerequisites is skipped and the next one runs. Without root or passwordless sudo, the installer asks once whether to use sudo. These environment variables change this:
 
@@ -136,7 +143,7 @@ Installation is best effort: a step that lacks permissions or prerequisites is s
 * `UNATTENDED=1` — never prompt (steps that would need a password are skipped).
 * `DOTFILES_PASSWORD_FILE=<file>` — read the password of the <<Encrypted files>> from the first line of that file instead of asking.
 
-Fully unattended, encrypted files included:
+Fully unattended, encrypted files included (without `DOTFILES_PASSWORD_FILE`, they are skipped):
 
 [source,shell]
 ----
@@ -145,7 +152,7 @@ UNATTENDED=1 DOTFILES_PASSWORD_FILE=/run/secrets/dotfiles sh ~/.local/share/chez
 
 === Authorizing SSH login keys
 
-Set `SSH_KEYS_URL` when running step 3 to also authorize SSH keys for logging *into* this machine. The installer fetches the public keys from that URL and appends them to `~/.ssh/authorized_keys` (append-only and idempotent — existing entries are left untouched), and installs `openssh-server` so the host is reachable. Unset by default, so nothing is authorized unless you opt in.
+Set `SSH_KEYS_URL` when running `install.sh` to also authorize SSH keys for logging *into* this machine. The installer fetches the public keys from that URL and appends them to `~/.ssh/authorized_keys` (append-only and idempotent — existing entries are left untouched), and installs `openssh-server` so the host is reachable. Unset by default, so nothing is authorized unless you opt in.
 
 The handiest source is your GitHub account's public keys:
 
@@ -178,8 +185,19 @@ The repo is public, so personal SSH hosts (`~/.ssh/config.d/perso`) are encrypte
 ----
 ~/chezmoi/unlock.sh && chezmoi init --apply   # unlock later
 chezmoi edit ~/.ssh/config.d/perso            # edit, re-encrypted on save
-~/chezmoi/unlock.sh --set-password            # change the password, then commit key.txt.age
 ----
+
+To set or change the password, from an unlocked machine:
+
+[source,shell]
+----
+cd ~/chezmoi && git switch main
+./unlock.sh --set-password
+git add key.txt.age && git commit -m "Set the password of the encrypted files"
+git switch work && git merge main             # work clone only
+----
+
+Use a long password (5+ random words): `key.txt.age` is public and can be attacked offline. Unlocked machines keep working after a change, and older commits still open with the old password.
 
 == Update
 
