@@ -172,8 +172,9 @@ The public keys of all the devices are listed in `~/.ssh/pubkeys` (encrypted in 
 
 [source,shell]
 ----
-grep ' mobile$' ~/.ssh/pubkeys >> ~/.ssh/authorized_keys
-chezmoi edit --apply ~/.ssh/pubkeys      # add a key to the list
+awk '!/^#/ {print $NF}' ~/.ssh/pubkeys                       # list the names
+grep ' <name>$' ~/.ssh/pubkeys >> ~/.ssh/authorized_keys     # allow one, e.g. ' mobile$'
+chezmoi edit --apply ~/.ssh/pubkeys                          # add a key to the list
 ----
 
 One key pair per client machine, never copied to another one: authorize its public key on each server (`ssh-copy-id <host>`). The shared SSH config therefore sets no `IdentityFile`: ssh tries the keys of the agent and the default ones (`~/.ssh/id_ed25519`, `~/.ssh/id_rsa`...). An exception for one machine goes in `~/.ssh/config.d/local`, not tracked here.
