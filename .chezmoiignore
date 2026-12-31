@@ -10,4 +10,8 @@ key.txt.age
 {{ if not (stat (joinPath .chezmoi.homeDir ".config/chezmoi/key.txt")) }}
 # No key on this machine (see unlock.sh): skip what cannot be decrypted.
 .ssh/config.d/perso
+.ssh/pubkeys
 {{ end }}
+# Names of the same files before `chezmoi init` has set up the encryption.
+.ssh/config.d/perso.age
+.ssh/pubkeys.age

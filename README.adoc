@@ -168,6 +168,14 @@ SSH_KEYS_URL=https://github.com/jujumo.keys sh ~/.local/share/chezmoi/install.sh
 
 Any URL `curl` can read works (including a local `file://` path). Only *public* keys are ever handled — no private key material is involved.
 
+The public keys of all the devices are listed in `~/.ssh/pubkeys` (encrypted in the repo, see <<Encrypted files>>). `sshd` does not read it: copy from it to allow a device on this machine only.
+
+[source,shell]
+----
+grep ' mobile$' ~/.ssh/pubkeys >> ~/.ssh/authorized_keys
+chezmoi edit --apply ~/.ssh/pubkeys      # add a key to the list
+----
+
 One key pair per client machine, never copied to another one: authorize its public key on each server (`ssh-copy-id <host>`). The shared SSH config therefore sets no `IdentityFile`: ssh tries the keys of the agent and the default ones (`~/.ssh/id_ed25519`, `~/.ssh/id_rsa`...). An exception for one machine goes in `~/.ssh/config.d/local`, not tracked here.
 
 == Rust (cargo)
@@ -186,7 +194,7 @@ chezmoi provides `~/.cargo/config.toml` (from `dot_cargo/config.toml.tmpl`), whi
 
 == Encrypted files
 
-The repo is public, so personal SSH hosts (`~/.ssh/config.d/perso`) are encrypted with https://age-encryption.org[age], built into chezmoi. The key is in the repo too (`key.txt.age`), itself protected by a password: `install.sh` asks for it once per machine. Without it, that file is skipped and the rest is applied.
+The repo is public, so personal SSH hosts (`~/.ssh/config.d/perso`) and the list of public keys (`~/.ssh/pubkeys`) are encrypted with https://age-encryption.org[age], built into chezmoi. The key is in the repo too (`key.txt.age`), itself protected by a password: `install.sh` asks for it once per machine. Without it, these files are skipped and the rest is applied.
 
 [source,shell]
 ----
