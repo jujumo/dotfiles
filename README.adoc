@@ -163,6 +163,8 @@ SSH_KEYS_URL=https://github.com/jujumo.keys sh ~/.local/share/chezmoi/install.sh
 
 Any URL `curl` can read works (including a local `file://` path). Only *public* keys are ever handled — no private key material is involved.
 
+One key pair per client machine, never copied to another one: authorize its public key on each server (`ssh-copy-id <host>`). The shared SSH config therefore sets no `IdentityFile`: ssh tries the keys of the agent and the default ones (`~/.ssh/id_ed25519`, `~/.ssh/id_rsa`...). An exception for one machine goes in `~/.ssh/config.d/local`, not tracked here.
+
 == Rust (cargo)
 
 Not handled by `install.sh`. Do _not_ use `appman` for it: its `cargo` is `cargo-appimage`, an unrelated tool that shadows the real one.
