@@ -4,6 +4,7 @@ install.sh
 win
 screenshot.png
 docs
+merge_perso.sh
 unlock.sh
 key.txt.age
 {{ if not (stat (joinPath .chezmoi.homeDir ".config/chezmoi/key.txt")) }}
