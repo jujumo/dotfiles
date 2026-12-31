@@ -200,7 +200,25 @@ The repo is public, so personal SSH hosts (`~/.ssh/config.d/perso`) and the list
 [source,shell]
 ----
 ~/chezmoi/unlock.sh && chezmoi init --apply   # unlock later
-chezmoi edit ~/.ssh/config.d/perso            # edit, re-encrypted on save
+----
+
+To change the SSH hosts or the list of public keys, from an unlocked machine:
+
+[source,shell]
+----
+chezmoi edit --apply ~/.ssh/config.d/perso    # SSH hosts: re-encrypted on save, applied here
+chezmoi edit --apply ~/.ssh/pubkeys           # public keys: same
+cd ~/chezmoi && git commit -am "ssh: update hosts" && git push
+----
+
+On a work clone, edit on `main`, then merge into `work`; otherwise the change never reaches the public repo:
+
+[source,shell]
+----
+cd ~/chezmoi && git switch main && git pull
+chezmoi edit ~/.ssh/config.d/perso            # or ~/.ssh/pubkeys
+git commit -am "ssh: update hosts" && git push github main
+git switch work && git merge main && chezmoi apply ~/.ssh
 ----
 
 To set or change the password, from an unlocked machine:
