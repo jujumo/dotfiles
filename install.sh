@@ -122,6 +122,7 @@ if need curl git; then
   # and pull/apply the latest dotfiles.
   SOURCE_DIR="$("$CHEZMOI" source-path 2>/dev/null || echo "$HOME/.local/share/chezmoi")"
 
+  fetched=0
   if [ -d "$SOURCE_DIR/.git" ]; then
     # The remote the checked-out branch pulls from (origin for a plain clone).
     branch="$(git -C "$SOURCE_DIR" branch --show-current 2>/dev/null)"
@@ -134,11 +135,18 @@ if need curl git; then
         || git -C "$SOURCE_DIR" remote add "$remote" "$DOTFILES_REPO"
     fi
 
-    "$CHEZMOI" update || echo "    chezmoi: update failed"
+    "$CHEZMOI" update --apply=false && fetched=1 || echo "    chezmoi: update failed"
   elif [ -z "$DOTFILES_REPO" ]; then
     echo "    skipped (no repo: clone it first, or set DOTFILES_REPO)"
   else
-    "$CHEZMOI" init --apply "$DOTFILES_REPO" || echo "    chezmoi: init failed"
+    "$CHEZMOI" init "$DOTFILES_REPO" && fetched=1 || echo "    chezmoi: init failed"
+  fi
+
+  # Unlock the encrypted files (password asked once per machine), then apply.
+  # `init` without a repo only regenerates chezmoi's config from the source.
+  if [ "$fetched" = 1 ]; then
+    [ ! -f "$SOURCE_DIR/unlock.sh" ] || CHEZMOI="$CHEZMOI" UNATTENDED="$UNATTENDED" sh "$SOURCE_DIR/unlock.sh"
+    "$CHEZMOI" init --apply || echo "    chezmoi: apply failed"
   fi
 
   # Convenience symlink ~/chezmoi -> source directory. Relative target when

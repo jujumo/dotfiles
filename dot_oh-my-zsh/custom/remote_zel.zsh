@@ -1,5 +1,5 @@
 # zel_<host> aliases: ssh into <host> and attach a persistent zellij session.
-# One alias per literal Host name in ~/.ssh/config (patterns with * ? ! are
+# One alias per literal Host name in ~/.ssh/config and config.d/ (patterns with * ? ! are
 # skipped: list concrete names next to the pattern to get an alias for them).
 # Bash/zsh compatible: also sourced from ~/.bashrc.
 # Remote command: keep a single persistent session per server, named after the
@@ -40,7 +40,7 @@ if [ -r "$HOME/.ssh/config" ]; then
                 if ($i ~ /^#/) break
                 if ($i !~ /[*?!]/ && !seen[$i]++) print $i
             }
-        }' "$HOME/.ssh/config"); do
+        }' "$HOME/.ssh/config" $(find "$HOME/.ssh/config.d" -type f 2>/dev/null)); do
         alias "zel_$_host"="ssh -t $_host '$_remote_cmd'"
     done
 fi

@@ -162,6 +162,17 @@ ln -s ~/.cargo/bin/{cargo,rustc,rustup} ~/.local/bin/
 
 chezmoi provides `~/.cargo/config.toml` (from `dot_cargo/config.toml.tmpl`), which sets `install.root` to `~/.local`. A plain `cargo install --path .` therefore puts binaries straight into `~/.local/bin`, with no symlink. The order does not matter: rustup keeps an existing `config.toml`. The path must be absolute, as cargo does not expand `~` and resolves a relative `install.root` against the current directory.
 
+== Encrypted files
+
+The repo is public, so personal SSH hosts (`~/.ssh/config.d/perso`) are encrypted with https://age-encryption.org[age], built into chezmoi. The key is in the repo too (`key.txt.age`), itself protected by a password: `install.sh` asks for it once per machine. Without it, that file is skipped and the rest is applied.
+
+[source,shell]
+----
+~/chezmoi/unlock.sh && chezmoi init --apply   # unlock later
+chezmoi edit ~/.ssh/config.d/perso            # edit, re-encrypted on save
+~/chezmoi/unlock.sh --set-password            # change the password, then commit key.txt.age
+----
+
 == Update
 
 `install.sh` is idempotent and is also the update command: re-run it and it pulls the latest commits of the source repo and applies them (steps already done — Oh My Zsh, chezmoi — are skipped). Pull first, so that a change to `install.sh` itself (a new package, for example) is the version that runs:

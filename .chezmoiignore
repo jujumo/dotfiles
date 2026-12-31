@@ -4,3 +4,9 @@ install.sh
 win
 screenshot.png
 docs
+unlock.sh
+key.txt.age
+{{ if not (stat (joinPath .chezmoi.homeDir ".config/chezmoi/key.txt")) }}
+# No key on this machine (see unlock.sh): skip what cannot be decrypted.
+.ssh/config.d/perso
+{{ end }}
