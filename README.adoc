@@ -14,7 +14,7 @@ Quick install on a fresh machine (see <<Install>> for options):
 sudo apt update && sudo apt install -y git && git clone https://github.com/jujumo/dotfiles.git ~/.local/share/chezmoi && sh ~/.local/share/chezmoi/install.sh
 ----
 
-== Work environment
+== Shell environment
 
 The old trio — terminator, tmux, bash — is replaced by a faster and friendlier one:
 
@@ -118,21 +118,11 @@ The GIFs in `docs/` are scripted with https://github.com/charmbracelet/vhs[VHS]:
 
 The installer runs from a clone of the repo in chezmoi's source directory. It installs the packages and tools listed above, then applies the dotfiles from that clone.
 
-Personal machine, from the public repo (branch `main`), as one line:
+As one line:
 
 [source,shell]
 ----
 sudo apt update && sudo apt install -y git && git clone https://github.com/jujumo/dotfiles.git ~/.local/share/chezmoi && sh ~/.local/share/chezmoi/install.sh
-----
-
-Work machine, from the private repo (branch `work`). The clone needs an SSH key registered on es.naverlabs.com; it names its remote `naver` and adds `github`, the public upstream (see <<_synchronize_from_jujumo>>):
-
-[source,shell]
-----
-sudo apt update && sudo apt install -y git
-git clone -o naver -b work git@es.naverlabs.com:julien-morat/dotfiles.git ~/.local/share/chezmoi
-git -C ~/.local/share/chezmoi remote add github git@github.com:jujumo/dotfiles.git
-sh ~/.local/share/chezmoi/install.sh
 ----
 
 The installer asks once for the password of the <<Encrypted files>>. With a wrong one, they are skipped and the rest is applied.
@@ -211,24 +201,13 @@ chezmoi edit --apply ~/.ssh/pubkeys           # public keys: same
 cd ~/chezmoi && git commit -am "ssh: update hosts" && git push
 ----
 
-On a work clone, edit on `main`, then merge into `work`; otherwise the change never reaches the public repo:
-
-[source,shell]
-----
-cd ~/chezmoi && git switch main && git pull
-chezmoi edit ~/.ssh/config.d/perso            # or ~/.ssh/pubkeys
-git commit -am "ssh: update hosts" && git push github main
-git switch work && git merge main && chezmoi apply ~/.ssh
-----
-
 To set or change the password, from an unlocked machine:
 
 [source,shell]
 ----
-cd ~/chezmoi && git switch main
+cd ~/chezmoi
 ./unlock.sh --set-password
 git add key.txt.age && git commit -m "Set the password of the encrypted files"
-git switch work && git merge main             # work clone only
 ----
 
 Use a long password (5+ random words): `key.txt.age` is public and can be attacked offline. Unlocked machines keep working after a change, and older commits still open with the old password.
@@ -267,27 +246,6 @@ conda create -n claudetui python=3.14
 CLAUDETUI_PYTHON="$HOME/miniconda3/envs/claudetui/bin/python"
 INSTALL_DIR="$HOME/Applications/claude-tui"
 ./install.sh 
-----
-
-== Synchronize from jujumo
-
-When the public repo changes, the synchronization procedure is:
-
-----
-# retrieve upstream modifications from main on github.
-git switch main
-git fetch github
-git merge --ff-only github/main
-# apply modifications to work branch
-git switch work
-git merge main
-git push naver work
-git push naver main
-----
-
-or calls: 
-----
-./merge_perso.sh
 ----
 
 == Day-to-day usage
