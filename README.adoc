@@ -201,6 +201,17 @@ chezmoi edit --apply ~/.ssh/pubkeys           # public keys: same
 cd ~/chezmoi && git commit -am "ssh: update hosts" && git push
 ----
 
+If the file was edited directly in `$HOME` instead, bring the change back into the repo *before* any `chezmoi apply` or `chezmoi update`, which would overwrite it:
+
+[source,shell]
+----
+chezmoi diff ~/.ssh/config.d/perso            # check: shows your edits, reversed
+chezmoi re-add ~/.ssh/config.d/perso          # re-encrypt the $HOME version into the repo
+cd ~/chezmoi && git commit -am "ssh: update hosts" && git push
+----
+
+If `re-add` leaves the encrypted file unchanged, use `chezmoi add --encrypt ~/.ssh/config.d/perso`. Then run `chezmoi update` on the other machines.
+
 To set or change the password, from an unlocked machine:
 
 [source,shell]
